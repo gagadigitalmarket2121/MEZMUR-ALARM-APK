@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="መዝሙር አላርም" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>የኢትዮጵያ የ30 ቀናት መዝሙር፣ በዓላት እና ጥቅስ አላርም (v6)</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --gold: #ca8a04;
+      --gold-bg: #fefce8;
+      --bg: #f6f4ee;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      padding: 18px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border-top: 5px solid var(--gold);
+    }
+
+    h1 { font-size: 18.5px; margin: 0 0 12px; text-align: center; color: var(--primary); }
+
+    .tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+
+    .tab-btn {
+      flex: 1; padding: 9px 6px; border: none; border-radius: 9px;
+      background: transparent; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer;
+    }
+
+    .tab-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .today-card {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff; padding: 16px; border-radius: 14px; text-align: center; margin-bottom: 10px;
+    }
+
+    .eth-date { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
+    .year-evangelist { font-size: 12px; opacity: 0.9; margin-bottom: 6px; }
+
+    .feast-badge {
+      display: inline-block; background: rgba(254, 240, 138, 0.2); border: 1px solid #fde047;
+      color: #fef08a; padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; margin: 4px 0 8px;
+    }
+
+    .annual-badge {
+      display: none; background: #dc2626; color: #fef08a; border: 1px solid #fde047;
+      padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; margin: 0 auto 8px;
+    }
+
+    .clocks-row {
+      display: flex; justify-content: center; gap: 10px; font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 10px;
+    }
+
+    .clocks-row span { background: rgba(255, 255, 255, 0.14); padding: 4px 10px; border-radius: 8px; font-weight: 600; }
+
+    .upcoming-bar {
+      background: #f0fdf4; border: 1px solid #86efac; color: #166534;
+      border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      text-align: center; margin-bottom: 10px;
+    }
+
+    .verse-card {
+      background: var(--gold-bg); border: 1px solid #facc15; border-left: 4px solid var(--gold);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    }
+
+    .verse-label { font-size: 11px; font-weight: 700; color: #a16207; margin-bottom: 4px; }
+    .verse-text { font-size: 14px; line-height: 1.55; color: #422006; font-style: italic; margin-bottom: 4px; }
+    .verse-ref { font-size: 12px; font-weight: 700; color: #854d0e; text-align: right; }
+
+    .alert-banner {
+      display: none; background: #fef08a; border: 2px solid #eab308; color: #713f12;
+      padding: 16px; border-radius: 14px; margin-bottom: 14px; text-align: center;
+    }
+
+    .alert-title { font-size: 17px; font-weight: bold; margin-bottom: 4px; }
+    .alert-mezmur { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .alert-verse { font-size: 13px; line-height: 1.45; background: rgba(255, 255, 255, 0.78); padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-style: italic; }
+
+    #mezmurPlayer { width: 100%; margin: 6px 0 10px; display: none; }
+    .audio-msg { font-size: 12px; color: #9a3412; background: #ffedd5; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; display: none; }
+
+    .alert-btns { display: flex; gap: 8px; justify-content: center; }
+    .alert-btns button { padding: 8px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-dismiss { background: #b45309; color: #fff; }
+    .btn-snooze { background: #1e3a8a; color: #fff; }
+
+    .form-box {
+      background: #f8fafc; border: 1px solid var(--border); padding: 14px;
+      border-radius: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+
+    .form-box label { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: -5px; }
+
+    input[type="text"], input[type="time"], input[type="file"], select {
+      width: 100%; padding: 10px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff;
+    }
+
+    .file-hint { font-size: 12px; color: var(--muted); margin-top: -4px; }
+    .file-hint.ready { color: #15803d; font-weight: 600; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 2px; }
+    button.save-btn { flex: 2; padding: 11px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    button.test-btn { flex: 1; padding: 11px; background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .bulk-box {
+      background: #eff6ff; border: 2px dashed #3b82f6; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px; text-align: center;
+    }
+
+    .bulk-title { font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px; }
+    .bulk-desc { font-size: 12px; color: #334155; line-height: 1.45; margin-bottom: 10px; }
+    .bulk-btn { display: inline-block; background: #1d4ed8; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    #bulkFileInput { display: none; }
+
+    .progress-wrap { margin-top: 10px; text-align: left; }
+    .progress-label { font-size: 12px; font-weight: 700; color: #1e3a8a; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .progress-bar { width: 100%; height: 8px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #16a34a; width: 0%; transition: width 0.3s ease; }
+
+    .bulk-results {
+      margin-top: 10px; text-align: left; font-size: 12px; background: #fff;
+      border: 1px solid #bfdbfe; border-radius: 10px; padding: 8px 10px; display: none; max-height: 160px; overflow-y: auto;
+    }
+
+    .bulk-results div { padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
+    .note { font-size: 12px; color: #065f46; background: #d1fae5; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; display: none; }
+
+    .quick-info {
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 12px; color: #1e3a8a; gap: 8px;
+    }
+
+    .search-box { margin-bottom: 12px; }
+    .day-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-right: 2px; }
+
+    .day-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
+    .day-card.is-today { border: 2px solid #eab308; background: #fefce8; }
+    .day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .day-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .day-badge { font-size: 11px; background: #fef08a; color: #854d0e; padding: 2px 7px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+    .day-mezmur { font-size: 13px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+    .day-verse { font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 8px; font-style: italic; }
+    .day-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); border-top: 1px solid #f1f5f9; padding-top: 6px; gap: 6px; }
+
+    .mini-btns { display: flex; gap: 6px; }
+    .mini-btn { border: none; border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .mini-play { background: #e0f2fe; color: #0369a1; }
+    .mini-edit { background: #f1f5f9; color: #334155; }
+    .mini-saved { color: #15803d; font-weight: 600; }
+
+    .section-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
+    }
+
+    .section-card h2 { font-size: 14.5px; color: var(--primary); margin: 0 0 10px; }
+
+    .holiday-filter { display: flex; gap: 6px; margin-bottom: 10px; }
+    .hf-btn {
+      flex: 1; padding: 6px; font-size: 11.5px; font-weight: 600; border: 1px solid #cbd5e1;
+      border-radius: 8px; background: #fff; color: #334155; cursor: pointer;
+    }
+    .hf-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+
+    .holiday-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 9px 10px;
+      border-radius: 10px; background: #fff; border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px; gap: 8px;
+    }
+
+    .holiday-item.next-up { border: 2px solid #16a34a; background: #f0fdf4; }
+    .holiday-name { font-weight: 700; color: #0f172a; }
+    .holiday-tag { font-size: 10.5px; color: #7c3aed; background: #f3e8ff; padding: 1px 6px; border-radius: 6px; margin-left: 4px; font-weight: 600; }
+    .holiday-date { font-size: 11.5px; color: var(--muted); }
+    .holiday-left { font-size: 11px; font-weight: 700; color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+
+    .install-step { font-size: 12.5px; line-height: 1.5; color: #334155; margin: 0 0 7px; }
+    .install-step strong { color: #1e3a8a; }
+    .install-step code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+
+    .caveat-box {
+      font-size: 12px; color: #7c2d12; background: #ffedd5; border: 1px solid #fdba74;
+      border-radius: 10px; padding: 10px 12px; line-height: 1.45; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🕊️ የ30 ቀናት መዝሙር እና ጥቅስ አላርም</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('today', this)">🏠 ዛሬ</button>
+      <button class="tab-btn" onclick="switchTab('all30', this)">📥 30 ቀናት</button>
+      <button class="tab-btn" onclick="switchTab('holidays', this)">🎉 በዓላት &amp; 📱</button>
+    </div>
+
+    <div id="alertBanner" class="alert-banner">
+      <div id="alertTitle" class="alert-title"></div>
+      <div id="alertMezmur" class="alert-mezmur"></div>
+      <div id="alertVerse" class="alert-verse"></div>
+      <audio id="mezmurPlayer" controls loop></audio>
+      <div id="audioMsg" class="audio-msg"></div>
+      <div class="alert-btns">
+        <button class="btn-snooze" onclick="snoozeAlarm()">😴 5 ደቂቃ አዘግይ</button>
+        <button class="btn-dismiss" onclick="dismissAlert()">✅ እሺ / አጥፋ</button>
+      </div>
+    </div>
+
+    <div id="statusNote" class="note"></div>
+
+    <!-- TAB 1: ዛሬ እና አላርም -->
+    <div id="tab-today" class="tab-panel active">
+      <div class="today-card">
+        <div id="ethDate" class="eth-date">...</div>
+        <div id="yearEvangelist" class="year-evangelist">...</div>
+        <div id="annualBadge" class="annual-badge"></div>
+        <div id="todayFeast" class="feast-badge">ዛሬ፡ ...</div>
+        <div class="clocks-row">
+          <span id="ethClock">ኢትዮጵያ፡ --:--</span>
+          <span id="intlClock">24ሰ፡ --:--:--</span>
+        </div>
+      </div>
+
+      <div id="upcomingBar" class="upcoming-bar">...</div>
+
+      <div class="verse-card">
+        <div class="verse-label">✨ የዛሬ ተስፋ የሚሰጥ ቃል</div>
+        <div id="todayVerseText" class="verse-text">...</div>
+        <div id="todayVerseRef" class="verse-ref">...</div>
+      </div>
+
+      <div class="form-box">
+        <label for="daySelect">የወሩ ቀን ይምረጡ (1–30)</label>
+        <select id="daySelect" onchange="onDaySelectChange()"></select>
+
+        <label for="mezmurName">የመዝሙሩ ስም (አስቀድሞ ተሞልቷል — መቀየር ይችላሉ)</label>
+        <input type="text" id="mezmurName" placeholder="የመዝሙሩ ስም..." onchange="autoSaveCurrentDay()" />
+
+        <label for="alarmTime">የመቀስቀሻ ሰዓት (24-ሰዓት፡ ለምሳሌ ጠዋት 12:00 = 06:00)</label>
+        <input type="time" id="alarmTime" onchange="autoSaveCurrentDay()" />
+
+        <label for="audioFile">ለዚህ ቀን የመዝሙር MP3/M4A ፋይል ምረጥ</label>
+        <input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" onchange="onAudioFileSelected()" />
+        <div id="audioStatusHint" class="file-hint">ፋይል ካልመረጡ ቀላል የአላርም ድምፅ ይሰማል።</div>
+
+        <div class="btn-row">
+          <button class="save-btn" onclick="saveDayConfig()">💾 ቀን አስቀምጥ</button>
+          <button class="test-btn" onclick="testDayAlarm()">🔔 ሞክር</button>
+        </div>
+      </div>
+
+      <div class="quick-info">
+        <span id="todaySummary">የዛሬ መዝሙር፡ ...</span>
+        <button class="mini-btn mini-play" onclick="testToday()">▶️ አጫውት</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: 30 ቀናት እና በአንዴ መጫኛ -->
+    <div id="tab-all30" class="tab-panel">
+      <div class="bulk-box">
+        <div class="bulk-title">📥 የ30 ቀናት መዝሙሮችን በአንዴ አስገባ</div>
+        <div class="bulk-desc">
+          ከስልክዎ ብዙ የመዝሙር MP3 ፋይሎችን በአንዴ ይምረጡ። አፑ የፋይሉን ስም አይቶ (ለምሳሌ <strong>«ባታ / 3»</strong> → <strong>ቀን 3 በዓታ ለማርያም</strong>፣ <strong>«ሚካኤል / 12»</strong> → <strong>ቀን 12</strong>) በራሱ ይመድባል!
+        </div>
+        <label for="bulkFileInput" class="bulk-btn">📂 ብዙ መዝሙሮችን ምረጥ (1–30)</label>
+        <input type="file" id="bulkFileInput" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg" onchange="handleBulkUpload(this.files)" />
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>የተሞሉ ቀናት</span>
+            <span id="filledCount">0 / 30</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div id="bulkResults" class="bulk-results"></div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 ቀን፣ በዓል (ለምሳሌ ባታ)፣ መዝሙር ወይም ጥቅስ ፈልግ..." oninput="renderAll30()" />
+      </div>
+      <div id="dayList" class="day-list"></div>
+    </div>
+
+    <!-- TAB 3: ቋሚ እና ተንቀሳቃሽ በዓላት (ባሕረ ሐሳብ) + GitHub Pages / Android APK -->
+    <div id="tab-holidays" class="tab-panel">
+      <div class="section-card">
+        <h2>🎉 ቋሚ እና ተንቀሳቃሽ በዓላት (ባሕረ ሐሳብ)</h2>
+        <div class="holiday-filter">
+          <button class="hf-btn active" onclick="setHolidayFilter('all', this)">ሁሉም</button>
+          <button class="hf-btn" onclick="setHolidayFilter('fixed', this)">ቋሚ በዓላት</button>
+          <button class="hf-btn" onclick="setHolidayFilter('movable', this)">ተንቀሳቃሽ (ባሕረ ሐሳብ)</button>
+        </div>
+        <div id="holidayList"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>🌐 በGitHub Pages ላይ በነፃ ማስቀመጥ</h2>
+        <p class="install-step"><strong>1.</strong> በ <code>github.com</code> አዲስ repository ይፍጠሩ (ለምሳሌ <code>mezmur-alarm</code>)።</p>
+        <p class="install-step"><strong>2.</strong> ይህንን HTML ፋይል ስሙን <code>index.html</code> አድርገው upload ያድርጉ።</p>
+        <p class="install-step"><strong>3.</strong> <strong>Settings → Pages</strong> ይግቡ፣ ከ <strong>Branch</strong> ስር <code>main</code> መርጠው <strong>Save</strong> ይጫኑ።</p>
+        <p class="install-step"><strong>4.</strong> የተሰጠዎትን ሊንክ (<code>https://username.github.io/mezmur-alarm</code>) በስልክዎ ከፍተው <strong>«Add to Home screen»</strong> በማለት እንደ አፕ ይጫኑት!</p>
+      </div>
+
+      <div class="section-card">
+        <h2>🤖 ስልክ ሲዘጋም የሚጮህ Android APK</h2>
+        <p class="install-step"><strong>መንገድ ሀ (ቀላሉ):</strong> ሊንኩን ከGitHub Pages ከወሰዱ በኋላ <strong>PWABuilder.com</strong> ላይ አስገብተው Android Package (APK/AAB) መፍጠር ይችላሉ።</p>
+        <p class="install-step"><strong>መንገድ ለ (ሙሉ አላርም ኃይል):</strong> በ <strong>Capacitor</strong> (ወይም በቀጥታ Android Studio / Kotlin) ውስጥ <code>AlarmManager</code> በመጠቀም ስልኩ ሙሉ በሙሉ ቢዘጋም በሰዓቱ የሚቀሰቅስ እውነተኛ አፕ ማድረግ ይቻላል።</p>
+        <div class="caveat-box">
+          💡 <strong>ማስታወሻ፡</strong> አሁን ያለው የHTML እትም ከመነሻ ማያ ገጽ ቢጫንም አላርሙ በራሱ እንዲጮህ ገጹ በብራውዘር ውስጥ ክፍት መሆን አለበት። ስልኩ ሲቆለፍ የሚጮህ ሙሉ Android Alarm ከፈለጉ፣ በቀጣይ የAndroid (Capacitor/Kotlin) ኮድ አብረን እንሰራለን።
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ETH_MONTHS = [
+      "መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት",
+      "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"
+    ];
+
+    const EVANGELISTS = ["ዮሐንስ", "ማቴዎስ", "ማርቆስ", "ሉቃስ"];
+
+    const ANNUAL_HOLIDAYS = [
+      { month: 1, day: 1,  name: "እንቁጣጣሽ (አዲስ ዓመት)", type: "fixed" },
+      { month: 1, day: 17, name: "መስቀል (ደመራ 16)", type: "fixed" },
+      { month: 3, day: 21, name: "ኅዳር ጽዮን", type: "fixed" },
+      { month: 4, day: 29, name: "ገና (ልደት)", type: "fixed" },
+      { month: 5, day: 11, name: "ጥምቀት (ከተራ 10)", type: "fixed" },
+      { month: 5, day: 12, name: "ቃና ዘገሊላ", type: "fixed" },
+      { month: 6, day: 23, name: "የዓድዋ ድል በዓል", type: "fixed" },
+      { month: 7, day: 27, name: "መጋቢት መድኃኔዓለም", type: "fixed" },
+      { month: 9, day: 1,  name: "ልደታ (ግንቦት)", type: "fixed" },
+      { month: 12, day: 13, name: "ደብረ ታቦር (ቡሄ)", type: "fixed" },
+      { month: 12, day: 16, name: "ፍልሰታ (ኪዳነ ምሕረት)", type: "fixed" }
+    ];
+
+    const DEFAULT_DAYS = {
+      1:  { feast: "ልደታ ለማርያም / ራጉኤል / ኤልያስ", mezmur: "ስለ ልደታ ለማርያም መዝሙር", verse: "እኔ ለእናንተ የማስባትን አሳብ አውቃለሁ፤ ፍጻሜና ተስፋ እሰጣችሁ ዘንድ የሰላም አሳብ ነው እንጂ የክፉ ነገር አይደለም።", ref: "ኤርምያስ 29:11" },
+      2:  { feast: "ታዴዎስ / ኢዮብ", mezmur: "በትዕግሥት ጠብቀው እግዚአብሔርን", verse: "እግዚአብሔርን የሚተማመኑ ግን ኃይላቸውን ያድሳሉ፤ እንደ ንስር በክንፍ ይወጣሉ።", ref: "ኢሳይያስ 40:31" },
+      3:  { feast: "በዓታ ለማርያም (ባታ)", mezmur: "ስለ በዓታ ለማርያም (ባታ) መዝሙር — ወደ ቤተ መቅደስ ገባች", verse: "እግዚአብሔር ብርሃኔና መድኃኒቴ ነው፤ የሚያስፈራኝ ማን ነው?", ref: "መዝሙረ ዳዊት 27:1" },
+      4:  { feast: "ዮሐንስ ወልደ ነጐድጓድ", mezmur: "ስለ ቅዱስ ዮሐንስ መዝሙር — ፍቅርህ ያስገርመኛል", verse: "በፍቅር ውስጥ ፍርሃት የለም፤ ፍጹም ፍቅር ግን ፍርሃትን ያወጣል።", ref: "1ኛ ዮሐንስ 4:18" },
+      5:  { feast: "አቡነ ገብረ መንፈስ ቅዱስ / ጴጥሮስ ወጳውሎስ", mezmur: "ስለ አቡነ ገብረ መንፈስ ቅዱስ (አቦ) መዝሙር", verse: "የጻድቅ ጸሎት በሥራዋ እጅግ ኃይል ታደርጋለች።", ref: "ያዕቆብ 5:16" },
+      6:  { feast: "ቁስቋም (ማርያም)", mezmur: "ስለ ቁስቋም ማርያም መዝሙር", verse: "ከአንተ ጋር ነኝና አትፍራ፤ እኔ አምላክህ ነኝና አትደንግጥ።", ref: "ኢሳይያስ 41:10" },
+      7:  { feast: "ቅድስት ሥላሴ", mezmur: "ስለ ቅድስት ሥላሴ መዝሙር — ሥላሴን አመስግኑ", verse: "በሰማይና በምድር ያለ ሥልጣን ሁሉ ተሰጥቶኛል፤ እኔም እስከ ዓለም ፍጻሜ ድረስ ሁልጊዜ ከእናንተ ጋር ነኝ።", ref: "ማቴዎስ 28:20" },
+      8:  { feast: "አርባዕቱ እንስሳ", mezmur: "ቅዱስ ቅዱስ ቅዱስ እግዚአብሔር", verse: "ምድር ሁሉ በክብሩ ተሞልታለች፤ እግዚአብሔርን አመስግኑ።", ref: "ኢሳይያስ 6:3" },
+      9:  { feast: "ቶማስ / ሰለስቱ ምእት", mezmur: "አንተ ጌታዬ ነህ (የእምነት መዝሙር)", verse: "ሳያዩ የሚያምኑ ብፁዓን ናቸው።", ref: "ዮሐንስ 20:29" },
+      10: { feast: "ቅዱስ መስቀል", mezmur: "ስለ ቅዱስ መስቀል መዝሙር — መስቀል ኃይላችን ነው", verse: "በመስቀሉ ቃል ለምንድን ለእኛ የእግዚአብሔር ኃይል ነው።", ref: "1ኛ ቆሮንቶስ 1:18" },
+      11: { feast: "ሐና ወኢያቄም / ፋሲለደስ", mezmur: "ከሐናና ኢያቄም የተገኘች ፍሬ", verse: "እግዚአብሔርን የሚፈልጉ መልካም ነገር ሁሉ አይጎድላቸውም።", ref: "መዝሙረ ዳዊት 34:10" },
+      12: { feast: "ቅዱስ ሚካኤል", mezmur: "ስለ ቅዱስ ሚካኤል መዝሙር — ሚካኤል ሊቀ መላእክት", verse: "የእግዚአብሔር መልአክ በሚፈሩት ዙሪያ ይሰፍራል ያድናቸውማል።", ref: "መዝሙረ ዳዊት 34:7" },
+      13: { feast: "እግዚአብሔር አብ / ሩፋኤል", mezmur: "ስለ ቅዱስ ሩፋኤል መዝሙር — አቤቱ ፈውሰኝ", verse: "እግዚአብሔር እረኛዬ ነው፤ የሚያሳጣኝም የለም።", ref: "መዝሙረ ዳዊት 23:1" },
+      14: { feast: "አቡነ አረጋዊ / ገብረ ክርስቶስ", mezmur: "ስለ አቡነ አረጋዊ መዝሙር", verse: "ጽኑ ቃል አለኝ፤ እግዚአብሔር ጸንቶ የሚኖር መጠጊያዬ ነው።", ref: "መዝሙረ ዳዊት 18:2" },
+      15: { feast: "ቅዱስ ቂርቆስ", mezmur: "ስለ ቅዱስ ቂርቆስ መዝሙር — የእምነት ጽናት", verse: "በእኔ ሆናችሁ ሰላም እንዲሆንላችሁ ይህን ተናግሬአችኋለሁ፤ አይዟችሁ እኔ ዓለምን አሸንፌአለሁ።", ref: "ዮሐንስ 16:33" },
+      16: { feast: "ኪዳነ ምሕረት", mezmur: "ስለ ኪዳነ ምሕረት መዝሙር — የምሕረት እናት", verse: "ምሕረቱ ለዘላለም ነውና እግዚአብሔርን አመስግኑ።", ref: "መዝሙረ ዳዊት 136:1" },
+      17: { feast: "ቅዱስ እስጢፋኖስ", mezmur: "ስለ ቅዱስ እስጢፋኖስ መዝሙር", verse: "እግዚአብሔር ለሚወዱት ሁሉ ለበጎ እንዲደረግ እናውቃለን።", ref: "ሮሜ 8:28" },
+      18: { feast: "ኤዎስጣቴዎስ / ፊልጶስ", mezmur: "መንገዴን አንተ ምራኝ", verse: "በፍጹም ልብህ በእግዚአብሔር ታመን፤ እርሱም መንገድህን ያቀናል።", ref: "ምሳሌ 3:5-6" },
+      19: { feast: "ቅዱስ ገብርኤል", mezmur: "ስለ ቅዱስ ገብርኤል መዝሙር — ገብርኤል አብሣሪ", verse: "ለእግዚአብሔር የሚሳነው ነገር የለም።", ref: "ሉቃስ 1:37" },
+      20: { feast: "ሕንጸታ (ማርያም)", mezmur: "ስለ ሕንጸታ ማርያም መዝሙር", verse: "እግዚአብሔር መጠጊያችንና ኃይላችን ነው፤ ባገኘን በታላቅ መከራ ረዳታችን ነው።", ref: "መዝሙረ ዳዊት 46:1" },
+      21: { feast: "እመቤታችን ቅድስት ድንግል ማርያም", mezmur: "ስለ እመቤታችን ማርያም መዝሙር — ሰላም ለኪ", verse: "ነፍሴ ጌታን ታከብረዋለች መንፈሴም በአምላኬ በመድኃኒቴ ሐሴት ታደርጋለች።", ref: "ሉቃስ 1:46-47" },
+      22: { feast: "ዑራኤል / ደቅስዮስ", mezmur: "ስለ ቅዱስ ዑራኤል መዝሙር", verse: "ሕግህ ለእግሬ መብራት ለመንገዴም ብርሃን ነው።", ref: "መዝሙረ ዳዊት 119:105" },
+      23: { feast: "ቅዱስ ጊዮርጊስ", mezmur: "ስለ ቅዱስ ጊዮርጊስ መዝሙር — ጊዮርጊስ ኃያሉ", verse: "ኃይልን በሚሰጠኝ በክርስቶስ ሁሉን እችላለሁ።", ref: "ፊልጵስዩስ 4:13" },
+      24: { feast: "አቡነ ተክለ ሃይማኖት", mezmur: "ስለ አቡነ ተክለ ሃይማኖት መዝሙር", verse: "በጌታ ደስ ይበልህ፤ የልብህንም መሻት ይሰጥሃል።", ref: "መዝሙረ ዳዊት 37:4" },
+      25: { feast: "ቅዱስ መርቆሬዎስ", mezmur: "ስለ ቅዱስ መርቆሬዎስ መዝሙር", verse: "በእግዚአብሔር ብርታት ጠንክሩ፤ የጸና ተስፋ ይኑራችሁ።", ref: "ኤፌሶን 6:10" },
+      26: { feast: "ቶማስ / አቡነ ሀብተ ማርያም", mezmur: "አምላኬ አንተ ረዳቴ ነህ", verse: "በልዑል መጠጊያ የሚኖር ሁሉን በሚችል አምላክ ጥላ ውስጥ ያድራል።", ref: "መዝሙረ ዳዊት 91:1" },
+      27: { feast: "መድኃኔዓለም", mezmur: "ስለ መድኃኔዓለም መዝሙር — መድኃኔዓለም አዳነን", verse: "እናንተ ደካሞች ሸክማችሁ የከበደ ሁሉ ወደ እኔ ኑ እኔም አሳርፋችኋለሁ።", ref: "ማቴዎስ 11:28" },
+      28: { feast: "አማኑኤል", mezmur: "ስለ አማኑኤል መዝሙር — አማኑኤል ከእኛ ጋር", verse: "እነሆ አማኑኤል ትርጓሜውም እግዚአብሔር ከእኛ ጋር ነው።", ref: "ማቴዎስ 1:23" },
+      29: { feast: "በዓለ ወልድ", mezmur: "ስለ በዓለ ወልድ መዝሙር — ክብር ለእግዚአብሔር", verse: "እግዚአብሔር አንድያ ልጁን እስኪሰጥ ድረስ ዓለሙን እንዲሁ ወዶአልና።", ref: "ዮሐንስ 3:16" },
+      30: { feast: "ማርቆስ ወንጌላዊ", mezmur: "ስለ ቅዱስ ማርቆስ መዝሙር — ቃልህ ሕይወት ነው", verse: "የሚያምን ሁሉ ይቻላልና በተስፋ ጸንታችሁ ኑሩ።", ref: "ማርቆስ 9:23" }
+    };
+
+    const KEYWORD_TO_DAY = [
+      { day: 3,  keys: ["በዓታ", "ባታ", "baata", "bata", "beata"] },
+      { day: 1,  keys: ["ልደታ", "lideta", "ledeta", "ራጉኤል", "raguel"] },
+      { day: 5,  keys: ["አቦ", "abo", "ገብረ መንፈስ", "gebremenfes", "abune"] },
+      { day: 6,  keys: ["ቁስቋም", "kuskuam", "qusqualm", "koskam"] },
+      { day: 7,  keys: ["ሥላሴ", "ስላሴ", "selase", "silase", "trinity"] },
+      { day: 10, keys: ["መስቀል", "meskel", "mesqel"] },
+      { day: 12, keys: ["ሚካኤል", "mikael", "michael"] },
+      { day: 13, keys: ["ሩፋኤል", "rufael", "raphael"] },
+      { day: 14, keys: ["አረጋዊ", "aregawi"] },
+      { day: 15, keys: ["ቂርቆስ", "kirkos", "qirqos"] },
+      { day: 16, keys: ["ኪዳነ", "kidane", "mehret", "mihret"] },
+      { day: 17, keys: ["እስጢፋኖስ", "estifanos", "stephen"] },
+      { day: 19, keys: ["ገብርኤል", "gebriel", "gabriel"] },
+      { day: 20, keys: ["ሕንጸታ", "ህንጸታ", "hintseta"] },
+      { day: 22, keys: ["ዑራኤል", "uriel", "urael"] },
+      { day: 23, keys: ["ጊዮርጊስ", "giorgis", "george", "gyorgis"] },
+      { day: 24, keys: ["ተክለ", "tekla", "tekle"] },
+      { day: 25, keys: ["መርቆሬዎስ", "merkorewos", "mercurius"] },
+      { day: 27, keys: ["መድኃኔ", "መድሀኔ", "medhane", "medhanyalem"] },
+      { day: 28, keys: ["አማኑኤል", "amanuel", "emmanuel"] },
+      { day: 29, keys: ["በዓለ ወልድ", "ወልድ", "beale wold"] },
+      { day: 30, keys: ["ማርቆስ", "markos", "marcos"] },
+      { day: 4,  keys: ["ዮሐንስ", "yohannes", "yohanes"] },
+      { day: 21, keys: ["ማርያም", "maryam", "mariam", "dingil", "ድንግል"] }
+    ];
+
+    function matchDayFromFilename(filename, usedDays) {
+      const lower = filename.toLowerCase();
+      const numMatch = lower.match(/(?:ቀን|day|^|[\s_\-.])([1-9]|[12][0-9]|30)(?:$|[\s_\-.])/);
+      if (numMatch) {
+        const d = Number(numMatch[1]);
+        if (d >= 1 && d <= 30 && !usedDays.has(d)) return d;
+      }
+      for (const entry of KEYWORD_TO_DAY) {
+        if (entry.keys.some((k) => lower.includes(k))) {
+          if (!usedDays.has(entry.day)) return entry.day;
+        }
+      }
+      for (let d = 1; d <= 30; d++) {
+        if (!usedDays.has(d)) return d;
+      }
+      return 1;
+    }
+
+    function gregorianToJDN(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const y2 = y + 4800 - a;
+      const m2 = m + 12 * a - 3;
+      return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    }
+
+    function ethiopianToJDN(year, month, day) {
+      return 1723856 + 365 + 365 * (year - 1) + Math.floor(year / 4) + 30 * month + day - 31;
+    }
+
+    function jdnToEthiopian(jdn) {
+      const r = (jdn - 1723856) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day, monthName: ETH_MONTHS[month - 1], jdn };
+    }
+
+    function getEthiopianDate(date) {
+      return jdnToEthiopian(gregorianToJDN(date.getFullYear(), date.getMonth() + 1, date.getDate()));
+    }
+
+    // ባሕረ ሐሳብ (Bahire Hasab) — ተንቀሳቃሽ በዓላትን በትክክል የሚያሰላ
+    function getMovableHolidaysForYear(ecYear) {
+      const ameteAlem = ecYear + 5500;
+      const tewsakByDow = [6, 5, 4, 3, 2, 8, 7]; // 0=Mon..6=Sun
+      const medeb = ameteAlem % 19;
+      const wenber = medeb === 0 ? 18 : medeb - 1;
+      let metqi = (wenber * 19) % 30;
+      if (metqi === 0) metqi = 30;
+
+      const metqiMonth = metqi > 14 ? 1 : 2;
+      const metqiDow = ethiopianToJDN(ecYear, metqiMonth, metqi) % 7;
+      const tewsak = tewsakByDow[metqiDow];
+      const mebajaHamer = metqi + tewsak;
+
+      let neneweJdn;
+      if (metqiMonth === 1 && mebajaHamer <= 30) {
+        neneweJdn = ethiopianToJDN(ecYear, 5, mebajaHamer);
+      } else if (metqiMonth === 1 && mebajaHamer > 30) {
+        neneweJdn = ethiopianToJDN(ecYear, 6, mebajaHamer - 30);
+      } else {
+        neneweJdn = ethiopianToJDN(ecYear, 6, mebajaHamer);
+      }
+
+      const offsets = [
+        { offset: 0,   name: "ጾመ ነነዌ" },
+        { offset: 14,  name: "ዓቢይ ጾም (መጀመሪያ)" },
+        { offset: 41,  name: "ደብረ ዘይት" },
+        { offset: 62,  name: "ሆሣዕና" },
+        { offset: 67,  name: "ስቅለት" },
+        { offset: 69,  name: "ትንሣኤ (ፋሲካ)" },
+        { offset: 108, name: "ዕርገት" },
+        { offset: 118, name: "ጰራቅሊጦስ" },
+        { offset: 119, name: "ጾመ ሐዋርያት" }
+      ];
+
+      return offsets.map((o) => {
+        const d = jdnToEthiopian(neneweJdn + o.offset);
+        return {
+          name: o.name,
+          year: d.year,
+          month: d.month,
+          day: d.day,
+          monthName: d.monthName,
+          jdn: d.jdn,
+          type: "movable"
+        };
+      });
+    }
+
+    function getAllUpcomingHolidays(eth) {
+      const fixed = ANNUAL_HOLIDAYS.map((h) => {
+        let targetYear = eth.year;
+        let hJdn = ethiopianToJDN(targetYear, h.month, h.day);
+        if (hJdn < eth.jdn) {
+          targetYear += 1;
+          hJdn = ethiopianToJDN(targetYear, h.month, h.day);
+        }
+        return {
+          name: h.name, year: targetYear, month: h.month, day: h.day,
+          monthName: ETH_MONTHS[h.month - 1], jdn: hJdn, type: "fixed", daysLeft: hJdn - eth.jdn
+        };
+      });
+
+      const movable = [
+        ...getMovableHolidaysForYear(eth.year),
+        ...getMovableHolidaysForYear(eth.year + 1)
+      ]
+        .filter((h) => h.jdn >= eth.jdn)
+        .map((h) => ({ ...h, daysLeft: h.jdn - eth.jdn }));
+
+      // Keep only the nearest occurrence of each movable feast
+      const seen = new Set();
+      const uniqueMovable = [];
+      movable.sort((a, b) => a.jdn - b.jdn);
+      for (const h of movable) {
+        if (!seen.has(h.name)) {
+          seen.add(h.name);
+          uniqueMovable.push(h);
+        }
+      }
+
+      return [...fixed, ...uniqueMovable].sort((a, b) => a.daysLeft - b.daysLeft);
+    }
+
+    function getEthiopianTimeLabel(date) {
+      const h = date.getHours();
+      const m = String(date.getMinutes()).padStart(2, "0");
+      let ethH = (h + 6) % 12;
+      if (ethH === 0) ethH = 12;
+      let period = "ቀን";
+      if (h >= 6 && h < 12) period = "ጠዋት";
+      else if (h >= 12 && h < 18) period = "ከሰዓት";
+      else if (h >= 18 && h < 22) period = "ምሽት";
+      else period = "ሌሊት";
+      return `${period} ${ethH}:${m}`;
+    }
+
+    const STORAGE_KEY = "eth_mezmur_days_v6";
+    let userConfigs = {};
+    try { userConfigs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+
+    let db = null;
+    const sessionAudioUrls = {};
+    let audioCtx = null;
+    let soundTimer = null;
+    let activeAlarmDay = null;
+    let snoozeTargetHM = null;
+    let holidayFilter = "all";
+
+    function getDayConfig(day) {
+      const def = DEFAULT_DAYS[day] || DEFAULT_DAYS[1];
+      const saved = userConfigs[day] || {};
+      return {
+        day, feast: def.feast, mezmur: saved.mezmur || def.mezmur,
+        verse: def.verse, ref: def.ref, time: saved.time || "06:00",
+        fileName: saved.fileName || "", lastTriggeredDate: saved.lastTriggeredDate || ""
+      };
+    }
+
+    function persistConfigs() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userConfigs)); } catch (e) {}
+    }
+
+    function openAudioDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = indexedDB.open("EthMezmurDB", 1);
+          req.onupgradeneeded = (e) => {
+            const idb = e.target.result;
+            if (!idb.objectStoreNames.contains("audios")) idb.createObjectStore("audios");
+          };
+          req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function saveAudioBlob(day, blob) {
+      return new Promise((resolve) => {
+        try {
+          if (!db) { resolve(false); return; }
+          const tx = db.transaction("audios", "readwrite");
+          tx.objectStore("audios").put(blob, String(day));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    function getAudioBlob(day) {
+      return new Promise((resolve) => {
+        try {
+          if (!db) { resolve(null); return; }
+          const tx = db.transaction("audios", "readonly");
+          const req = tx.objectStore("audios").get(String(day));
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playBeep() {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 660;
+        gain.gain.value = 0.22;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 350);
+      } catch (e) {}
+    }
+
+    function stopAudio() {
+      const player = document.getElementById("mezmurPlayer");
+      player.pause();
+      player.currentTime = 0;
+      player.style.display = "none";
+      document.getElementById("audioMsg").style.display = "none";
+      if (soundTimer) { clearInterval(soundTimer); soundTimer = null; } if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    }
+
+    let fadeTimer = null;
+    function playUrlInPlayer(url) {
+      const player = document.getElementById("mezmurPlayer");
+      const msg = document.getElementById("audioMsg");
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+      player.src = url;
+      player.style.display = "block";
+      player.volume = 0.08; // ቀስ ብሎ የሚነሳ ለስላሳ ድምፅ (Fade-in)
+      const p = player.play();
+      if (p !== undefined) {
+        p.then(() => {
+          msg.style.display = "none";
+          fadeTimer = setInterval(() => {
+            if (player.volume < 0.95) {
+              player.volume = Math.min(1.0, player.volume + 0.06);
+            } else {
+              player.volume = 1.0;
+              clearInterval(fadeTimer);
+              fadeTimer = null;
+            }
+          }, 700);
+        }).catch(() => {
+          player.volume = 1.0;
+          msg.textContent = "⚠️ ብራውዘርዎ ድምፁን በራሱ አግዶታል። ከላይ ያለውን የ ▶️ ቁልፍ ይጫኑ!";
+          msg.style.display = "block";
+        });
+      }
+    }
+
+    function updateProgress() {
+      let count = 0;
+      for (let d = 1; d <= 30; d++) {
+        if (sessionAudioUrls[d] || (userConfigs[d] && userConfigs[d].fileName)) count++;
+      }
+      document.getElementById("filledCount").textContent = `${count} / 30`;
+      document.getElementById("progressFill").style.width = `${Math.round((count / 30) * 100)}%`;
+    }
+
+    async function handleBulkUpload(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const files = Array.from(fileList);
+      const usedDays = new Set();
+      for (let d = 1; d <= 30; d++) {
+        if (sessionAudioUrls[d] || (userConfigs[d] && userConfigs[d].fileName)) usedDays.add(d);
+      }
+
+      const resultsDiv = document.getElementById("bulkResults");
+      resultsDiv.innerHTML = "";
+      resultsDiv.style.display = "block";
+
+      for (const file of files) {
+        const assignedDay = matchDayFromFilename(file.name, usedDays);
+        usedDays.add(assignedDay);
+        if (sessionAudioUrls[assignedDay]) URL.revokeObjectURL(sessionAudioUrls[assignedDay]);
+        sessionAudioUrls[assignedDay] = URL.createObjectURL(file);
+
+        if (!userConfigs[assignedDay]) userConfigs[assignedDay] = {};
+        userConfigs[assignedDay].fileName = file.name;
+        userConfigs[assignedDay].mezmur = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+        await saveAudioBlob(assignedDay, file);
+
+        const row = document.createElement("div");
+        row.innerHTML = `✅ <strong>ቀን ${assignedDay} (${DEFAULT_DAYS[assignedDay].feast}):</strong> ${file.name}`;
+        resultsDiv.appendChild(row);
+      }
+
+      persistConfigs();
+      updateProgress();
+      updateTodayCard();
+      renderAll30();
+      showNote(`🎉 ${files.length} መዝሙሮች በአንዴ ተመድበው ገብተዋል!`);
+      document.getElementById("bulkFileInput").value = "";
+    }
+
+    function onAudioFileSelected() {
+      const day = Number(document.getElementById("daySelect").value);
+      const fileInput = document.getElementById("audioFile");
+      if (!fileInput.files || !fileInput.files[0]) return;
+      const file = fileInput.files[0];
+      if (sessionAudioUrls[day]) URL.revokeObjectURL(sessionAudioUrls[day]);
+      sessionAudioUrls[day] = URL.createObjectURL(file);
+
+      if (!userConfigs[day]) userConfigs[day] = {};
+      userConfigs[day].fileName = file.name;
+      persistConfigs();
+      saveAudioBlob(day, file);
+
+      const hint = document.getElementById("audioStatusHint");
+      hint.textContent = `🔊 ዝግጁ ነው፡ ${file.name} (አሁን «🔔 ሞክር» ተጭነው ይስሙት!)`;
+      hint.className = "file-hint ready";
+      updateProgress();
+      showNote(`✅ «${file.name}» ለቀን ${day} ተያይዟል።`);
+    }
+
+    function triggerAlarm(day) {
+      activeAlarmDay = day;
+      const cfg = getDayConfig(day);
+      document.getElementById("alertTitle").textContent = `🕊️ ቀን ${day} — ዛሬ ${cfg.feast}`;
+      document.getElementById("alertMezmur").textContent = `🎵 ${cfg.mezmur} (${cfg.time})`;
+      document.getElementById("alertVerse").textContent = `“${cfg.verse}” — ${cfg.ref}`;
+      document.getElementById("alertBanner").style.display = "block";
+      stopAudio();
+
+      if (sessionAudioUrls[day]) { playUrlInPlayer(sessionAudioUrls[day]); return; }
+
+      getAudioBlob(day).then((blob) => {
+        if (blob) {
+          sessionAudioUrls[day] = URL.createObjectURL(blob);
+          playUrlInPlayer(sessionAudioUrls[day]);
+        } else {
+          const msg = document.getElementById("audioMsg");
+          msg.textContent = "🔔 የመዝሙር ፋይል አልተመረጠም — ነባሪ የአላርም ድምፅ እየሰማ ነው።";
+          msg.style.display = "block";
+          playBeep();
+          soundTimer = setInterval(playBeep, 1000);
+        }
+      });
+    }
+
+    function dismissAlert() {
+      document.getElementById("alertBanner").style.display = "none";
+      snoozeTargetHM = null;
+      stopAudio();
+    }
+
+    function snoozeAlarm() {
+      const now = new Date(Date.now() + 5 * 60000);
+      snoozeTargetHM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      document.getElementById("alertBanner").style.display = "none";
+      stopAudio();
+      showNote(`😴 አላርሙ ከ 5 ደቂቃ በኋላ (${snoozeTargetHM}) እንደገና ይደወላል።`);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+      if (name === "all30") { updateProgress(); renderAll30(); }
+      if (name === "holidays") renderHolidays();
+    }
+
+    function setHolidayFilter(type, btn) {
+      holidayFilter = type;
+      document.querySelectorAll(".hf-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderHolidays();
+    }
+
+    function showNote(msg) {
+      const note = document.getElementById("statusNote");
+      note.textContent = msg;
+      note.style.display = "block";
+      setTimeout(() => { note.style.display = "none"; }, 6000);
+    }
+
+    function populateDaySelect() {
+      const select = document.getElementById("daySelect");
+      const todayDay = getEthiopianDate(new Date()).day;
+      select.innerHTML = "";
+      for (let d = 1; d <= 30; d++) {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = `ቀን ${d} - ${DEFAULT_DAYS[d].feast}`;
+        if (d === todayDay) opt.selected = true;
+        select.appendChild(opt);
+      }
+      onDaySelectChange();
+    }
+
+    function onDaySelectChange() {
+      const day = Number(document.getElementById("daySelect").value);
+      const cfg = getDayConfig(day);
+      document.getElementById("mezmurName").value = cfg.mezmur;
+      document.getElementById("alarmTime").value = cfg.time;
+      const hint = document.getElementById("audioStatusHint");
+      if (sessionAudioUrls[day] || cfg.fileName) {
+        hint.textContent = `🔊 የተያያዘ ፋይል፡ ${cfg.fileName}`;
+        hint.className = "file-hint ready";
+      } else {
+        hint.textContent = "ፋይል ካልመረጡ ቀላል የአላርም ድምፅ ይሰማል።";
+        hint.className = "file-hint";
+      }
+    }
+
+    async function saveDayConfig() {
+      unlockAudio();
+      const day = Number(document.getElementById("daySelect").value);
+      const mezmur = document.getElementById("mezmurName").value.trim() || DEFAULT_DAYS[day].mezmur;
+      const time = document.getElementById("alarmTime").value || "06:00";
+      const fileInput = document.getElementById("audioFile");
+
+      if (!userConfigs[day]) userConfigs[day] = {};
+      userConfigs[day].mezmur = mezmur;
+      userConfigs[day].time = time;
+
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        if (!sessionAudioUrls[day]) sessionAudioUrls[day] = URL.createObjectURL(file);
+        userConfigs[day].fileName = file.name;
+        await saveAudioBlob(day, file);
+      }
+
+      persistConfigs();
+      onDaySelectChange();
+      updateProgress();
+      updateTodayCard();
+      showNote(`✅ ቀን ${day} — «${mezmur}» በ ${time} ተቀምጧል።`);
+    }
+
+    function testDayAlarm() { unlockAudio(); triggerAlarm(Number(document.getElementById("daySelect").value)); }
+    function testToday() { unlockAudio(); triggerAlarm(getEthiopianDate(new Date()).day); }
+
+    function editDay(day) {
+      document.getElementById("daySelect").value = day;
+      onDaySelectChange();
+      switchTab("today", document.querySelector(".tab-btn"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateTodayCard() {
+      const eth = getEthiopianDate(new Date());
+      const ameteAlem = eth.year + 5500;
+      const evangelist = EVANGELISTS[ameteAlem % 4];
+      const cfg = getDayConfig(eth.day);
+
+      document.getElementById("ethDate").textContent = `${eth.monthName} ${eth.day} ቀን ${eth.year} ዓ.ም.`;
+      document.getElementById("yearEvangelist").textContent = `ዘመነ ${evangelist} (${ameteAlem} ዓመተ ዓለም)`;
+      document.getElementById("todayFeast").textContent = `ዛሬ፡ ${cfg.feast}`;
+      document.getElementById("todayVerseText").textContent = `“${cfg.verse}”`;
+      document.getElementById("todayVerseRef").textContent = `— ${cfg.ref}`;
+      document.getElementById("todaySummary").textContent = `🎵 ${cfg.mezmur} (${cfg.time})`;
+
+      const upcoming = getAllUpcomingHolidays(eth);
+      const next = upcoming[0];
+      const annualBadge = document.getElementById("annualBadge");
+      const upcomingBar = document.getElementById("upcomingBar");
+
+      if (next.daysLeft === 0) {
+        annualBadge.textContent = `🎉 ዛሬ፡ ${next.name}!`;
+        annualBadge.style.display = "inline-block";
+        upcomingBar.textContent = `🎉 እንኳን ለ${next.name} በሰላም አደረሰዎት!`;
+      } else {
+        annualBadge.style.display = "none";
+        upcomingBar.textContent = `🎉 የሚቀጥለው በዓል፡ ${next.name} (${next.monthName} ${next.day}) — ከ ${next.daysLeft} ቀን በኋላ`;
+      }
+    }
+
+    function renderHolidays() {
+      const eth = getEthiopianDate(new Date());
+      const upcoming = getAllUpcomingHolidays(eth).filter(
+        (h) => holidayFilter === "all" || h.type === holidayFilter
+      );
+      const list = document.getElementById("holidayList");
+      list.innerHTML = "";
+
+      upcoming.forEach((h, idx) => {
+        const div = document.createElement("div");
+        div.className = "holiday-item" + (idx === 0 && holidayFilter === "all" ? " next-up" : "");
+
+        const left = document.createElement("div");
+        const nameEl = document.createElement("div");
+        nameEl.className = "holiday-name";
+        nameEl.innerHTML = h.type === "movable"
+          ? `${h.name}<span class="holiday-tag">ባሕረ ሐሳብ</span>`
+          : h.name;
+        const dateEl = document.createElement("div");
+        dateEl.className = "holiday-date";
+        dateEl.textContent = `${h.monthName} ${h.day} ቀን ${h.year} ዓ.ም.`;
+        left.appendChild(nameEl);
+        left.appendChild(dateEl);
+
+        const badge = document.createElement("span");
+        badge.className = "holiday-left";
+        badge.textContent = h.daysLeft === 0 ? "ዛሬ!" : `ከ ${h.daysLeft} ቀን በኋላ`;
+
+        div.appendChild(left);
+        div.appendChild(badge);
+        list.appendChild(div);
+      });
+    }
+
+    function renderAll30() {
+      const list = document.getElementById("dayList");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const todayDay = getEthiopianDate(new Date()).day;
+      list.innerHTML = "";
+
+      for (let d = 1; d <= 30; d++) {
+        const cfg = getDayConfig(d);
+        const hay = `${d} ${cfg.feast} ${cfg.mezmur} ${cfg.verse} ${cfg.ref}`.toLowerCase();
+        if (query && !hay.includes(query)) continue;
+
+        const card = document.createElement("div");
+        card.className = "day-card" + (d === todayDay ? " is-today" : "");
+
+        const head = document.createElement("div");
+        head.className = "day-head";
+        const title = document.createElement("div");
+        title.className = "day-title";
+        title.textContent = `ቀን ${d} — ${cfg.feast}`;
+        head.appendChild(title);
+
+        if (d === todayDay) {
+          const badge = document.createElement("span");
+          badge.className = "day-badge";
+          badge.textContent = "ዛሬ";
+          head.appendChild(badge);
+        }
+
+        const mez = document.createElement("div");
+        mez.className = "day-mezmur";
+        mez.textContent = `🎵 ${cfg.mezmur}`;
+
+        const ver = document.createElement("div");
+        ver.className = "day-verse";
+        ver.textContent = `“${cfg.verse}” — ${cfg.ref}`;
+
+        const foot = document.createElement("div");
+        foot.className = "day-foot";
+        const meta = document.createElement("span");
+        meta.innerHTML = (sessionAudioUrls[d] || cfg.fileName)
+          ? `⏰ ${cfg.time} | <span class="mini-saved">🔊 ${cfg.fileName || "MP3 ዝግጁ"}</span>`
+          : `⏰ ${cfg.time} | 🔔 ነባሪ ድምፅ`;
+
+        const btns = document.createElement("div");
+        btns.className = "mini-btns";
+        const playBtn = document.createElement("button");
+        playBtn.className = "mini-btn mini-play";
+        playBtn.textContent = "▶️";
+        playBtn.onclick = () => triggerAlarm(d);
+        const editBtn = document.createElement("button");
+        editBtn.className = "mini-btn mini-edit";
+        editBtn.textContent = "✏️ አስተካክል";
+        editBtn.onclick = () => editDay(d);
+        btns.appendChild(playBtn);
+        btns.appendChild(editBtn);
+
+        foot.appendChild(meta);
+        foot.appendChild(btns);
+        card.appendChild(head);
+        card.appendChild(mez);
+        card.appendChild(ver);
+        card.appendChild(foot);
+        list.appendChild(card);
+      }
+    }
+
+    function tick() {
+      const now = new Date();
+      const eth = getEthiopianDate(now);
+      const h = String(now.getHours()).padStart(2, "0");
+      const m = String(now.getMinutes()).padStart(2, "0");
+      const s = String(now.getSeconds()).padStart(2, "0");
+      const hm = `${h}:${m}`;
+      const todayKey = `${eth.year}-${eth.month}-${eth.day}`;
+
+      document.getElementById("ethClock").textContent = `ኢትዮጵያ፡ ${getEthiopianTimeLabel(now)}`;
+      document.getElementById("intlClock").textContent = `24ሰ፡ ${h}:${m}:${s}`;
+
+      if (snoozeTargetHM && hm === snoozeTargetHM && activeAlarmDay) {
+        snoozeTargetHM = null;
+        triggerAlarm(activeAlarmDay);
+        return;
+      }
+
+      const cfg = getDayConfig(eth.day);
+      if (cfg.time === hm && cfg.lastTriggeredDate !== todayKey) {
+        if (!userConfigs[eth.day]) userConfigs[eth.day] = {};
+        userConfigs[eth.day].lastTriggeredDate = todayKey;
+        persistConfigs();
+        triggerAlarm(eth.day);
+      }
+    }
+
+    (async function init() {
+      await openAudioDB();
+      populateDaySelect();
+      updateProgress();
+      updateTodayCard();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+
+  <script>
+    async function scheduleNativeAndroidAlarm(day, timeHHMM, feastTitle, mezmurTitle) {
+      try {
+        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MezmurAlarm;
+        if (!plugin || !timeHHMM) return;
+        const parts = timeHHMM.split(":");
+        await plugin.scheduleAlarm({
+          day: Number(day),
+          hour24: Number(parts[0]),
+          minute: Number(parts[1]),
+          feastTitle: feastTitle || "የዕለቱ በዓል",
+          mezmurTitle: mezmurTitle || "መዝሙር"
+        });
+      } catch (e) {}
+    }
+
+    async function stopNativeAndroidAlarm() {
+      try {
+        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MezmurAlarm;
+        if (plugin) await plugin.stopAlarm();
+      } catch (e) {}
+    }
+
+    async function autoSaveCurrentDay() {
+      const day = Number(document.getElementById("daySelect").value);
+      const time = document.getElementById("alarmTime").value;
+      const mezmur = document.getElementById("mezmurName").value.trim() || DEFAULT_DAYS[day].mezmur;
+      if (!userConfigs[day]) userConfigs[day] = {};
+      if (time) userConfigs[day].time = time;
+      userConfigs[day].mezmur = mezmur;
+      persistConfigs();
+      updateTodayCard();
+      if (time) {
+        await scheduleNativeAndroidAlarm(day, time, DEFAULT_DAYS[day].feast, mezmur);
+      }
+      showNote(`✅ ቀን ${day} በራሱ ተቀምጧል (${time || ""})`);
+    }
+
+    // Hook native alarm scheduling into original saveDayConfig & dismissAlert
+    const _origSave = saveDayConfig;
+    saveDayConfig = async function() {
+      await _origSave();
+      const day = Number(document.getElementById("daySelect").value);
+      const cfg = getDayConfig(day);
+      await scheduleNativeAndroidAlarm(day, cfg.time, cfg.feast, cfg.mezmur);
+    };
+
+    const _origDismiss = dismissAlert;
+    dismissAlert = function() {
+      _origDismiss();
+      stopNativeAndroidAlarm();
+    };
+  </script>
+</body>
+</html>
