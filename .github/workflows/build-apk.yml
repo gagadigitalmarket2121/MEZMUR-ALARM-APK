@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -24,10 +24,34 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor and create Android project
+      - name: Install Capacitor & create Android project
         run: |
           npm install
           npx cap add android
+
+      - name: Enable Kotlin & set custom app icon
+        run: |
+          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
+            sed -i "0,/dependencies {/s/dependencies {/dependencies {\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'/" android/build.gradle
+          fi
+          if ! grep -q "kotlin-android" android/app/build.gradle; then
+            sed -i "0,/apply plugin: 'com.android.application'/s/apply plugin: 'com.android.application'/apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'/" android/app/build.gradle
+          fi
+          if ! grep -q "kotlin-stdlib" android/app/build.gradle; then
+            sed -i "0,/dependencies {/s/dependencies {/dependencies {\n    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'/" android/app/build.gradle
+          fi
+          if [ -f "www/icon-512.png" ]; then
+            for d in android/app/src/main/res/mipmap-*; do
+              case "$d" in
+                *anydpi*) continue ;;
+              esac
+              if [ -d "$d" ]; then
+                cp -f www/icon-512.png "$d/ic_launcher.png"
+                cp -f www/icon-512.png "$d/ic_launcher_round.png"
+              fi
+            done
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          fi
 
       - name: Copy Kotlin alarm files
         run: |
@@ -36,33 +60,36 @@ jobs:
           cp android_native/*.kt "$PKG_DIR/"
           rm -f "$PKG_DIR/MainActivity.java"
 
-      - name: Patch AndroidManifest.xml
+      - name: Patch AndroidManifest.xml with alarm permissions & receivers
         run: |
           python3 - << 'PY'
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           xml = p.read_text(encoding="utf-8")
-          perms = '''    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-          '''
+          post_perm = "android.permission." + "POST_NOTIFICATIONS"
+          perms = (
+              '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n'
+              '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n'
+              '    <uses-permission android:name="android.permission.WAKE_LOCK" />\n'
+              f'    <uses-permission android:name="{post_perm}" />\n'
+              '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n'
+          )
           if "SCHEDULE_EXACT_ALARM" not in xml:
               xml = xml.replace("<application", perms + "\n    <application", 1)
-          rec = '''        <receiver android:name="et.mezmur.alarm.AlarmReceiver" android:exported="false" />
-                  <receiver android:name="et.mezmur.alarm.BootReceiver" android:enabled="true" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.BOOT_COMPLETED" />
-                      </intent-filter>
-                  </receiver>
-          '''
+          receivers = (
+              '        <receiver android:name="et.mezmur.alarm.AlarmReceiver" android:exported="false" />\n'
+              '        <receiver android:name="et.mezmur.alarm.BootReceiver" android:enabled="true" android:exported="true">\n'
+              '            <intent-filter>\n'
+              '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+              '            </intent-filter>\n'
+              '        </receiver>\n'
+          )
           if "AlarmReceiver" not in xml:
-              xml = xml.replace("</application>", rec + "\n    </application>", 1)
+              xml = xml.replace("</application>", receivers + "\n    </application>", 1)
           p.write_text(xml, encoding="utf-8")
           PY
 
-      - name: Sync and build Debug APK
+      - name: Sync web assets & build Debug APK
         run: |
           npx cap sync android
           cd android
